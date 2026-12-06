@@ -37,6 +37,13 @@ legend { font-weight: 600; margin: 0 auto 14px; }
 .picker .side text { font-size: 13px; fill: #71717a; pointer-events: none; }
 .picker .side .edge { stroke: transparent; stroke-width: 16; stroke-linecap: round; }
 .picker .side.on text { fill: #18181b; font-weight: 600; }
+.picker .pw { cursor: pointer; }
+.picker .pw-hit { fill: transparent; }
+.picker .pw-dot { fill: #fff; stroke: #dc2626; stroke-width: 3; }
+.picker .pw:hover .pw-dot { fill: #fecaca; }
+.picker .pw.on .pw-dot { fill: #dc2626; }
+.picker .pw:focus { outline: none; }
+.picker .pw:focus-visible .pw-hit { fill: rgba(37, 99, 235, 0.18); }
 .shape-name { margin: 8px 0 0; font-weight: 600; min-height: 1.4em; }
 
 .fields { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 28px; }
@@ -85,3 +92,8 @@ th, td { padding: 8px 14px; border-bottom: 1px solid #e4e4e7; }
 th { color: #71717a; font-weight: 500; font-size: 14px; }
 td.zero { color: #a1a1aa; }
 .summary { color: #52525b; font-size: 14px; margin-top: 20px; line-height: 1.7; }
+
+.footer { text-align: center; margin-top: 24px; font-size: 13px; color: #71717a; line-height: 1.8; }
+.footer p { margin: 0; }
+.footer a { color: #222222; font-weight: 600; text-decoration: none; border-bottom: 2px solid #ffd200; }
+.footer a:hover { background: #ffd200; }

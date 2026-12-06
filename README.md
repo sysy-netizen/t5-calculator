@@ -17,10 +17,12 @@ Open `index.html` in a browser. To deploy, upload the folder as a static site (e
 ## Calculation rules (draft assumptions)
 
 - Tubes: 300 / 600 / 900 / 1200 mm. Connectors: 30 / 60 / 90 / 120 mm. Connector length counts toward the installation length.
-- The user clicks the sides of a rectangle to install (top / right / bottom / left). Only connected sides can be
-  selected (one power entry). 1 side = straight, 2 = L (ㄱ), 3 = U (ㄷ), 4 = square (ㅁ).
-  Width is asked for top/bottom, height for left/right.
-- The power entry is placed automatically at the start of the chain (clockwise), with a 20 mm power cord allowance.
+- The user clicks the sides of a rectangle to install: 가로(A) top, 가로(B) bottom, 세로(A) left, 세로(B) right.
+  Only connected sides can be selected (one power entry). 1 side = straight, 2 = L (ㄱ), 3 = U (ㄷ), 4 = square (ㅁ).
+  Each selected side has its own length input, so opposite sides may differ.
+- The user picks the power entry by clicking a red circle on the rectangle: either end of an open run, or any corner
+  of a full square. There is no default: the customer must pick one before calculating. The chain is wired from there, with a 20 mm power cord allowance.
+- In the preview, per-tube numbers are hidden when tubes are drawn too small to fit them; the table has the exact counts.
 - Tubes are joined in a single chain: one connector between neighbouring tubes, and one connector at each corner
   (L 1, U 2, square 3; the 4th corner of the square is the power entry and is not joined).
 - Per side, the combination with the longest total tube length is chosen, then the fewest tubes; connectors fill the remaining gap.

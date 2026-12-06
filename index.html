@@ -20,18 +20,7 @@
         <p id="shapeName" class="shape-name"></p>
       </fieldset>
 
-      <div class="fields">
-        <label class="field" id="fieldW">
-          <span>가로</span>
-          <input id="lenW" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 1000" />
-          <span class="unit">mm</span>
-        </label>
-        <label class="field" id="fieldH" hidden>
-          <span>세로</span>
-          <input id="lenH" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 800" />
-          <span class="unit">mm</span>
-        </label>
-      </div>
+      <div id="fields" class="fields"></div>
 
       <ul class="notes">
         <li>T5: 300 / 600 / 900 / 1200mm, 연결선: 30 / 60 / 90 / 120mm</li>
@@ -68,6 +57,11 @@
       <p id="summary" class="summary"></p>
     </section>
   </main>
+
+  <footer class="footer">
+    <p>&copy; <span id="year">2026</span> 불빛조명. All rights reserved.</p>
+    <p>made by <a href="https://www.codivostudio.com" target="_blank" rel="noopener">CODIVO STUDIO</a></p>
+  </footer>
 
   <script src="calc.js"></script>
   <script src="app.js"></script>
