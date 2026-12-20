@@ -33,6 +33,15 @@ legend + * { clear: both; }
 .picker .side:focus, .picker .pw:focus { outline: none; }
 .picker .side:focus-visible .hit { stroke: rgba(37, 99, 235, 0.18); }
 .picker text { font-size: 13px; font-weight: 600; fill: #27272a; pointer-events: none; }
+.picker .diag { stroke: #e3bd2d; stroke-width: 4; stroke-linecap: round; }
+.picker .cut { cursor: pointer; }
+.picker .cut circle { fill: #fff; stroke: #a3a3a3; }
+.picker .cut:hover circle { stroke: #303030; }
+.picker .cut.on circle { fill: #303030; stroke: #303030; }
+.picker .cut.on text { fill: #fff; }
+.picker .cut:focus { outline: none; }
+.picker .cut:focus-visible circle { stroke: #2563eb; stroke-width: 3; }
+.shape-name .tip { font-size: 14px; color: #52525b; }
 .picker .pw { cursor: pointer; }
 .picker .pw-hit { fill: transparent; }
 .picker .pw-dot { fill: #fff; stroke: #b91c1c; stroke-width: 2; }
