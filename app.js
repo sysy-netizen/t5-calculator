@@ -22,18 +22,19 @@
   let power = null;
 
   // ---------- side picker ----------
-  const PK = { x1: 80, y1: 40, x2: 280, y2: 180 };
+  const PK = { x1: 63, y1: 37, x2: 297, y2: 153 };
   const CORNERS = [
     [PK.x1, PK.y1],
     [PK.x2, PK.y1],
     [PK.x2, PK.y2],
     [PK.x1, PK.y2],
   ];
+  const CORNER_NAMES = ["왼쪽 위", "오른쪽 위", "오른쪽 아래", "왼쪽 아래"];
   const PICK_GEO = [
     [PK.x1, PK.y1, PK.x2, PK.y1, 180, PK.y1 - 16],
-    [PK.x2, PK.y1, PK.x2, PK.y2, PK.x2 + 38, 114],
-    [PK.x2, PK.y2, PK.x1, PK.y2, 180, PK.y2 + 26],
-    [PK.x1, PK.y2, PK.x1, PK.y1, PK.x1 - 38, 114],
+    [PK.x2, PK.y1, PK.x2, PK.y2, PK.x2 + 32, 100],
+    [PK.x2, PK.y2, PK.x1, PK.y2, 180, PK.y2 + 27],
+    [PK.x1, PK.y2, PK.x1, PK.y1, PK.x1 - 32, 100],
   ];
 
   function buildPicker() {
@@ -41,7 +42,6 @@
       ([x1, y1, x2, y2, tx, ty], i) =>
         `<g class="side" data-i="${i}" role="checkbox" tabindex="0" aria-label="${SIDES[i].name}">` +
         `<line class="hit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />` +
-        `<line class="edge" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />` +
         `<line class="bar" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />` +
         `<text x="${tx}" y="${ty}" text-anchor="middle">${SIDES[i].name}</text></g>`
     );
@@ -49,10 +49,10 @@
       ([cx, cy], c) =>
         `<g class="pw" data-c="${c}" role="radio" tabindex="0" aria-label="전원 위치 ${c + 1}">` +
         `<circle class="pw-hit" cx="${cx}" cy="${cy}" r="16" />` +
-        `<circle class="pw-dot" cx="${cx}" cy="${cy}" r="9" /></g>`
+        `<circle class="pw-dot" cx="${cx}" cy="${cy}" r="8" /></g>`
     );
     picker.innerHTML =
-      `<svg viewBox="0 0 360 220" aria-label="설치할 변과 전원 위치 선택">${parts.join("")}${dots.join("")}</svg>`;
+      `<svg viewBox="0 0 360 195" aria-label="설치할 변과 전원 위치 선택">${parts.join("")}${dots.join("")}</svg>`;
     picker.querySelectorAll(".pw").forEach((g) => {
       const choose = () => {
         power = Number(g.dataset.c);
@@ -134,16 +134,15 @@
       g.setAttribute("aria-checked", String(c === power));
     });
     if (!selected.size) {
-      shapeNameEl.textContent = "설치할 변을 선택해 주세요.";
-      shapeNameEl.style.color = "#71717a";
+      shapeNameEl.innerHTML = "<p>설치할 변을 선택해 주세요.</p>";
     } else if (!ok) {
-      shapeNameEl.textContent = "전원이 한 곳이라 서로 이어진 변만 선택할 수 있습니다.";
-      shapeNameEl.style.color = "#dc2626";
+      shapeNameEl.innerHTML = `<p class="warn">전원이 한 곳이라 서로 이어진 변만 선택할 수 있습니다.</p>`;
     } else {
-      shapeNameEl.textContent =
-        `선택한 형상: ${SHAPE_NAMES[selected.size]} · ` +
-        (power === null ? "빨간 동그라미를 눌러 전원 위치를 선택해 주세요" : "전원 위치 선택됨");
-      shapeNameEl.style.color = power === null ? "#dc2626" : "";
+      shapeNameEl.innerHTML =
+        `<p class="title">선택한 형상: ${SHAPE_NAMES[selected.size]}</p>` +
+        (power === null
+          ? `<p class="warn">빨간 동그라미를 눌러 전원 위치를 선택해 주세요.</p>`
+          : `<p>전원 위치: ${CORNER_NAMES[power]}</p>`);
     }
     renderFields();
     result.hidden = true;
@@ -165,6 +164,7 @@
     fieldsEl.querySelectorAll("input").forEach((inp) =>
       inp.addEventListener("input", () => {
         values[Number(inp.dataset.i)] = inp.value;
+        errorEl.hidden = true;
         result.hidden = true;
       })
     );
@@ -198,12 +198,14 @@
     errorEl.hidden = true;
     render(r);
     result.hidden = false;
+    result.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   function render(r) {
     document.getElementById("diagram").innerHTML = drawSvg(r);
     fillRows("tubeRows", r.tubeCount);
     fillRows("connRows", r.connCount);
+    renderOrder(r);
     const tubes = Object.values(r.tubeCount).reduce((x, y) => x + y, 0);
     const conns = Object.values(r.connCount).reduce((x, y) => x + y, 0);
     document.getElementById("summary").innerHTML =
@@ -211,6 +213,50 @@
       `T5 ${tubes}개, 연결선 ${conns}개, 빈 구간 ${r.leftover}mm ` +
       `(전원 입력선 여유 ${T5Calc.POWER_CORD}mm 제외)`;
   }
+
+  // ---------- order summary ----------
+  const copyBtn = document.getElementById("copy");
+  let orderText = "";
+
+  function renderOrder(r) {
+    const items = [["T5", r.tubeCount], ["연결선", r.connCount]].flatMap(([name, counts]) =>
+      Object.keys(counts)
+        .filter((len) => counts[len])
+        .sort((x, y) => y - x)
+        .map((len) => [`${name} ${len}mm`, `${counts[len]}개`])
+    );
+    document.getElementById("orderList").innerHTML = items
+      .map(([name, qty]) => `<li><span>${name}</span><b>${qty}</b></li>`)
+      .join("");
+    orderText = [
+      `[T5 설치 계산 결과] ${SHAPE_NAMES[r.order.length]}`,
+      r.order.map((i) => `${SIDES[i].name} ${values[i]}mm`).join(", "),
+      `전원 위치: ${CORNER_NAMES[power]}`,
+      ...items.map((item) => item.join(" x ")),
+    ].join("\n");
+    copyBtn.textContent = "주문 내용 복사하기";
+  }
+
+  // Fallback for in-app browsers and file:// pages without the clipboard API.
+  function copyWithTextarea(s) {
+    const area = document.createElement("textarea");
+    area.value = s;
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  }
+
+  copyBtn.addEventListener("click", async () => {
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(orderText);
+    } catch (e) {
+      ok = copyWithTextarea(orderText);
+    }
+    copyBtn.textContent = ok ? "복사했습니다" : "복사하지 못했습니다. 수량을 직접 적어 주세요";
+  });
 
   function fillRows(id, counts) {
     document.getElementById(id).innerHTML = Object.keys(counts)
@@ -231,6 +277,7 @@
   ];
 
   function drawSvg(r) {
+    const narrow = window.innerWidth < 600;
     // Lay the sides out one after another from the power point, using each side's own length.
     const geos = [];
     let x = 0, y = 0;
@@ -250,20 +297,21 @@
     const ys = pts.map((p) => p[1]);
     const minX = Math.min(...xs), maxX = Math.max(...xs);
     const minY = Math.min(...ys), maxY = Math.max(...ys);
-    const padX = 150; // room for side labels next to vertical sides
-    const padY = 80;
-    const scale = 540 / Math.max(maxX - minX, maxY - minY, 1);
+    const padX = narrow ? 85 : 150; // room for side labels next to vertical sides
+    const padY = narrow ? 60 : 80;
+    const scale = (narrow ? 220 : 540) / Math.max(maxX - minX, maxY - minY, 1);
     const cw = (maxX - minX) * scale;
     const ch = (maxY - minY) * scale;
     // keep a minimum canvas so a single side is not blown up, and center the drawing
-    const vw = Math.max(cw + padX * 2, 700);
+    const vw = Math.max(cw + padX * 2, narrow ? 380 : 700);
     const vh = Math.max(ch + padY * 2, 170);
     const ox = (vw - cw) / 2;
     const oy = (vh - ch) / 2;
     const P = (x, y) => [ox + (x - minX) * scale, oy + (y - minY) * scale];
     const out = [];
     // Skip per-tube numbers when tubes are drawn too small to fit them (exact counts are in the table).
-    const showTubeLabels = scale * 300 >= 34;
+    const minLabel = narrow ? 22 : 34;
+    const showTubeLabels = scale * 300 >= minLabel;
     const showConnDots = scale * 300 >= 14;
 
     r.order.forEach((i, k) => {
@@ -274,9 +322,14 @@
       out.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d4d4d8" stroke-width="16" />`);
       // side name + length outside the run (left/right aligned on vertical sides so it never covers the line)
       const anchor = g.nx > 0 ? "start" : g.nx < 0 ? "end" : "middle";
+      const tx = (x1 + x2) / 2 + g.nx * (narrow ? 14 : 22);
+      const ty = (y1 + y2) / 2 + g.ny * 34 + 5;
+      // two lines beside vertical sides on narrow screens
+      const length =
+        narrow && g.nx ? `<tspan x="${tx}" dy="17">${side.length}mm</tspan>` : ` ${side.length}mm`;
       out.push(
-        `<text x="${(x1 + x2) / 2 + g.nx * 22}" y="${(y1 + y2) / 2 + g.ny * 34 + 5}" text-anchor="${anchor}" ` +
-          `font-size="14" font-weight="600" fill="#18181b">${SIDES[i].name} ${side.length}mm</text>`
+        `<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="14" font-weight="600" fill="#18181b">` +
+          `${SIDES[i].name}${length}</text>`
       );
 
       let pos = 0;
@@ -299,7 +352,7 @@
       side.pieces.forEach((p) => {
         if (p.type === "tube") {
           const [cx, cy] = seg(p.len, "#ffd200", 14);
-          if (showTubeLabels && scale * p.len >= 34) {
+          if (showTubeLabels && scale * p.len >= minLabel) {
             out.push(text(cx - g.nx * 24, cy - g.ny * 24 + 4, String(p.len), "#222222", 12, 600));
           }
         } else {
